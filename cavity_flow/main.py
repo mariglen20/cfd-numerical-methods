@@ -12,7 +12,7 @@ if __name__ == "__main__":
 
     # Simulation parameters
     Re = 100.0                  # validated against Ghia et al. (1982) at Re = 100
-    n_steps = 20000
+    n_steps = 100000
     tol = 1e-6
 
     # Grid creation (odd number of nodes so that x = 0.5 and y = 0.5 are grid nodes)
@@ -44,14 +44,16 @@ if __name__ == "__main__":
 
         omega = ops.vorticity(u_new, v_new, g)                      # vorticity (only for visualization)
 
-        diff = np.max(np.abs(u_new - u))                            # steady state check
+        # steady state check on the time derivative: dividing by dt makes the test
+        # independent of the time step (dt shrinks when the grid is refined)
+        diff = max(np.max(np.abs(u_new - u)), np.max(np.abs(v_new - v))) / dt
         if diff < tol:
             print(f"Converged at step {n}, dt = {dt:.4e}")
             u, v = u_new, v_new
             break
 
         if n % 50 == 0:
-            print(f"Step {n}: max |u^(n+1) - u^n| = {diff:.4e}")
+            print(f"Step {n}: max |u^(n+1) - u^n| / dt = {diff:.4e}")
 
         u, v = u_new, v_new                                         # u^(n+1) becomes u^n for the next step
 
